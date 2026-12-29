@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NakaStudio — Photo Booth</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+    :root{--pink:#ff4f91;--pink-dark:#ed347b;--ink:#252333;--muted:#858393;--line:#eeeaf1;--panel:#fff;--bg:#fffafd}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% 18%,#ffeaf3 0,transparent 31%),linear-gradient(135deg,#fff 0%,#fff9fc 58%,#f6f0ff 100%);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh}
+    button,input{font:inherit} button{cursor:pointer}
+    .topbar{height:76px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5.5%;position:sticky;top:0;z-index:10}
+    .brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.7px}.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#ff78a9,#a78bfa 55%,#58c9d6);display:grid;place-items:center;color:#fff;font-size:19px;box-shadow:0 5px 14px #f6a4c766}
+    .pill.pink{background:var(--pink);color:white;border:1px solid var(--pink);padding:10px 17px;border-radius:25px;font-weight:700;box-shadow:0 6px 16px #ff4f9133}
+    .page{max-width:1240px;margin:0 auto;padding:30px 28px 55px}.intro{text-align:center;margin:5px 0 24px}.eyebrow{color:var(--pink-dark);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:11px}.intro h1{font:700 34px 'Playfair Display',serif;margin:7px 0 5px}.intro p{color:var(--muted);margin:0;font-size:14px}
+    .studio{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:24px;align-items:start}
+    .panel{background:rgba(255,255,255,.88);border:1px solid #f0eaf0;border-radius:22px;padding:18px;box-shadow:0 12px 36px #4b2b5410}.panel h3{font-size:14px;margin:0 0 14px;display:flex;align-items:center;gap:8px}.panel h3 span{font-size:17px}
+    .control-group{margin-bottom:21px}.control-group:last-child{margin-bottom:0}.small-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:block}
+    .timer-options{display:flex;gap:7px}.timer-btn{flex:1;padding:9px 5px;border-radius:11px;border:1px solid var(--line);background:#fff;color:#5f5b69;font-size:13px;font-weight:700}.timer-btn.selected{border-color:var(--pink);color:var(--pink-dark);background:#fff2f7}
+    .stage{min-width:0}.stage-toolbar{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.stage-note{font-size:12px;color:var(--muted)}.upload-btn{border:1px solid #ff9abd;background:#fff;border-radius:25px;color:var(--pink-dark);font-weight:700;padding:10px 16px;font-size:13px}.upload-btn:hover{background:#fff2f7}
+    .preview-shell{position:relative;overflow:hidden;border-radius:25px;padding:12px;background:linear-gradient(135deg,#fff,#fceaf3);box-shadow:0 18px 50px #b65b831c;border:1px solid #f2dfe9}
+    .photo-frame{position:relative;aspect-ratio:4/3;border-radius:17px;overflow:hidden;background:linear-gradient(135deg,#d9f4ef,#d7c9ff);display:grid;place-items:center;isolation:isolate}
+    .photo-frame:before{content:"";position:absolute;inset:0;background:var(--scene,linear-gradient(135deg,#d9f4ef,#d7c9ff));z-index:-2;transition:background .25s}
+    .photo-frame:after{content:"";position:absolute;inset:0;border:0 solid transparent;pointer-events:none;z-index:3}
+    #camera,#uploadedPhoto{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:1;display:none}
+    #camera.mirror{transform:scaleX(-1)}
+    .placeholder{z-index:0;text-align:center;padding:24px;color:#686174}.placeholder .camera-icon{font-size:44px;margin-bottom:8px}.placeholder strong{display:block;font-size:17px}.placeholder p{font-size:12px;line-height:1.6;max-width:270px;margin:6px auto 0}
+    .countdown{position:absolute;z-index:5;font-size:76px;font-weight:800;color:#fff;text-shadow:0 5px 25px #0008;display:none}
+    .capture-row{display:flex;justify-content:center;gap:12px;margin:18px 0 0;flex-wrap:wrap}.capture{border:0;border-radius:30px;background:var(--pink);color:#fff;padding:14px 34px;font-weight:800;font-size:15px;box-shadow:0 8px 20px #ff4f9140}.capture:hover{background:var(--pink-dark);transform:translateY(-1px)}.secondary{border:1px solid var(--line);border-radius:30px;padding:13px 20px;background:#fff;color:#555163;font-weight:700}
+    .status{text-align:center;color:var(--muted);font-size:12px;margin-top:11px;min-height:18px}.gallery-empty{font-size:12px;color:var(--muted);line-height:1.6}
+    .tips{font-size:11px;color:#8a8592;line-height:1.6;margin-top:13px}
+    .capture:disabled,.secondary:disabled{opacity:.55;cursor:not-allowed}
+    .shot-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .shot-card{display:grid;gap:8px;align-content:start;min-width:0;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 3px 12px #4b2b5408}
+    .shot-preview{position:relative;display:grid;place-items:center;overflow:hidden;width:100%;aspect-ratio:4/3;border-radius:9px;background:linear-gradient(135deg,#fff1f6,#f1edff);color:#a29aaa}
+    .shot-preview img{display:block;width:100%;height:100%;object-fit:cover}
+    .shot-placeholder{display:grid;justify-items:center;gap:4px;font-size:20px}
+    .shot-placeholder span{font-size:10px;font-weight:600}
+    .shot-meta{display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0}
+    .shot-meta strong{font-size:11px;color:var(--ink)}
+    .shot-state{overflow:hidden;color:var(--muted);font-size:9px;white-space:nowrap;text-overflow:ellipsis}
+    .shot-card button{width:100%;border:1px solid #ffc1d8;border-radius:9px;background:#fff6fa;color:var(--pink-dark);padding:7px 4px;font-size:10px;font-weight:700}
+    .shot-card button:hover{background:#ffedf4}
+    .continue-editor{display:none;margin:14px auto 0;border:0;border-radius:25px;padding:12px 20px;background:#252333;color:#fff;font-weight:800}
+    .device-help{display:none;margin:12px auto 0;max-width:480px;padding:12px;border-radius:12px;background:#fff3f5;color:#8b4c63;font-size:12px;line-height:1.6;text-align:left}
+    @media(max-width:1000px){.studio{grid-template-columns:190px minmax(0,1fr)}.right-panel{grid-column:1/-1}}
+    @media(max-width:680px){.topbar{height:64px;padding:0 17px}.page{padding:22px 14px}.intro h1{font-size:28px}.studio{grid-template-columns:1fr;gap:14px}.stage{grid-row:1}.left-panel{grid-row:2}.right-panel{grid-row:3}.panel{padding:15px}.preview-shell{padding:7px}.photo-frame{border-radius:13px}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">✿</div> NakaStudio</div>
+<button class="pill pink" id="topUpload">＋ Unggah Foto</button>
+</header>
+
+<main class="page">
+  <section class="intro">
+    <div class="eyebrow">Your little photo corner</div>
+    <h1>Capture your best moments.</h1>
+    <p>Ambil foto satu per satu, lalu edit sebelum menyusun photo strip.</p>
+  </section>
+
+  <section class="studio">
+    <aside class="panel left-panel">
+      <div class="control-group">
+        <h3><span>⏱</span> Timer Foto</h3>
+        <span class="small-label">Jeda sebelum foto</span>
+        <div class="timer-options">
+          <button class="timer-btn selected" data-time="3">3s</button>
+          <button class="timer-btn" data-time="5">5s</button>
+          <button class="timer-btn" data-time="10">10s</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="stage-toolbar">
+        <span class="stage-note">Preview kamera / foto kamu</span>
+        <label class="upload-btn" for="fileInput">⇧ Unggah Foto</label>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+      <div class="preview-shell">
+        <div class="photo-frame" id="photoFrame">
+          <div class="placeholder" id="placeholder">
+            <div class="camera-icon">📸</div>
+            <strong>Siap untuk berfoto?</strong>
+            <p>Aktifkan kamera atau unggah foto. Kamu bisa mengulang jepretan tertentu tanpa menghapus foto lainnya.</p>
+          </div>
+          <video id="camera" autoplay playsinline class="mirror"></video>
+          <img id="uploadedPhoto" alt="Foto yang diunggah">
+          <div class="countdown" id="countdown">3</div>
+        </div>
+      </div>
+      <div class="capture-row">
+        <button class="capture" id="startCamera" disabled>◎ Aktifkan Kamera</button>
+        <button class="secondary" id="stopCamera" disabled>Matikan Kamera</button>
+        <button class="capture" id="takePhoto" disabled>📷 Ambil Foto 1/3</button>
+      </div>
+      <div class="device-help" id="deviceHelp"></div>
+      <button class="continue-editor" id="continueEditor">Edit foto →</button>
+      <div class="status" id="status">Ambil foto satu per satu. Setelah lengkap, kamu bisa mengeditnya.</div>
+    </section>
+
+    <aside class="panel right-panel">
+      <div class="control-group">
+        <h3><span>🖼</span> Foto Kamu</h3>
+        <div class="gallery-empty" id="galleryText">Foto yang sudah diambil muncul di sini. Klik foto tertentu jika ingin mengulangnya.</div>
+        <div class="shot-gallery" id="shotGallery"></div>
+      </div>
+      <p class="tips">Tips: gunakan pencahayaan yang cukup dan posisikan wajah di tengah kamera agar hasilnya lebih bagus.</p>
+    </aside>
+  </section>
+</main>
+
+<script>
+  const video = document.getElementById('camera');
+  const uploaded = document.getElementById('uploadedPhoto');
+  const placeholder = document.getElementById('placeholder');
+  const statusText = document.getElementById('status');
+  const countdown = document.getElementById('countdown');
+  let stream = null, timer = 3;
+  let totalPhotos = 3, capturedPhotos = [], activeSessionId = null, sessionReady = false, activePhotoIndex = null;
+  let photoSource = null, uploadedUrl = null, cameraRequestPending = false, captureInProgress = false;
+  async function apiRequest(data){
+    const response=await fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const result=await response.json().catch(()=>({error:'Respons server tidak valid. Jalankan aplikasi melalui Apache XAMPP.'}));
+    if(!response.ok)throw new Error(result.error||'Permintaan ke server gagal.');
+    return result;
+  }
+  function updatePhotoButton(){
+    const button=document.getElementById('takePhoto');
+    if(activePhotoIndex===null){
+      button.textContent='Semua foto siap';
+      button.disabled=true;
+      return;
+    }
+    const position=activePhotoIndex+1;
+    button.textContent=capturedPhotos[activePhotoIndex]
+      ? `📷 Ambil Ulang Foto ${position}`
+      : `📷 Ambil Foto ${position}/${totalPhotos}`;
+    button.disabled=!sessionReady;
+  }
+  function renderShotGallery(){
+    const gallery=document.getElementById('shotGallery');
+    gallery.replaceChildren();
+    document.getElementById('galleryText').hidden=capturedPhotos.length>0;
+    capturedPhotos.forEach((image,index)=>{
+      const card=document.createElement('div');
+      card.className='shot-card';
+      const preview=document.createElement('div');
+      preview.className='shot-preview';
+      if(image){
+        const photo=document.createElement('img');
+        photo.alt=`Foto ${index+1}`;
+        photo.src=image;
+        preview.append(photo);
+      }else{
+        const empty=document.createElement('div');
+        empty.className='shot-placeholder';
+        const icon=document.createElement('span');
+        icon.setAttribute('aria-hidden','true');
+        icon.textContent='📷';
+        const message=document.createElement('span');
+        message.textContent='Belum diambil';
+        empty.append(icon,message);
+        preview.append(empty);
+      }
+      const meta=document.createElement('div');
+      meta.className='shot-meta';
+      const label=document.createElement('strong');
+      label.textContent=`Foto ${index+1}`;
+      const state=document.createElement('span');
+      state.className='shot-state';
+      state.textContent=image?'Tersimpan':'Kosong';
+      const choose=document.createElement('button');
+      choose.type='button';
+      choose.textContent=image?'Ulangi foto':'Ambil foto';
+      choose.addEventListener('click',()=>selectPhotoSlot(index));
+      meta.append(label,state);
+      card.append(preview,meta,choose);
+      gallery.append(card);
+    });
+    document.getElementById('continueEditor').style.display=
+      capturedPhotos.length===totalPhotos&&capturedPhotos.every(Boolean)?'block':'none';
+  }
+  function selectPhotoSlot(index){
+    if(!sessionReady||index<0||index>=totalPhotos)return;
+    activePhotoIndex=index;
+    photoSource=null;
+    uploaded.style.display='none';
+    placeholder.style.display=stream&&stream.getVideoTracks().some(track=>track.readyState==='live')?'none':'block';
+    video.style.display=stream&&stream.getVideoTracks().some(track=>track.readyState==='live')?'block':'none';
+    updatePhotoButton();
+    statusText.textContent=`Siap mengambil ulang foto ${index+1}. Foto lainnya tetap tersimpan.`;
+  }
+  async function restoreCaptureSession(sessionId){
+    try{
+      const result=await apiRequest({action:'get_capture',sessionId});
+      activeSessionId=sessionId;sessionReady=true;totalPhotos=result.session.photoCount;
+      capturedPhotos=Array(totalPhotos).fill(null);
+      for(const photo of result.photos){
+        const response=await fetch(photo.file_path);
+        if(!response.ok)throw new Error(`Foto ${photo.position} tidak dapat dimuat dari server.`);
+        const blob=await response.blob();
+        capturedPhotos[Number(photo.position)-1]=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Foto tersimpan tidak dapat dibaca.'));
+          reader.readAsDataURL(blob);
+        });
+      }
+      document.getElementById('startCamera').disabled=false;
+      document.getElementById('stopCamera').disabled=true;
+      document.getElementById('takePhoto').disabled=false;
+      const nextPhoto=capturedPhotos.findIndex(photo=>!photo);
+      activePhotoIndex=nextPhoto<0?null:nextPhoto;
+      renderShotGallery();updatePhotoButton();
+      statusText.textContent=activePhotoIndex===null
+        ?'Sesi ditemukan. Pilih foto tertentu untuk mengulangnya atau lanjut ke editor foto.'
+        :'Sesi ditemukan. Lanjutkan mengambil foto atau pilih slot tertentu.';
+    }catch(error){
+      statusText.textContent=`Sesi tidak dapat dimuat: ${error.message}`;
+    }
+  }
+  function makeStoredImage(source=photoSource){
+    const sourceWidth=source.videoWidth||source.naturalWidth||source.width;
+    const sourceHeight=source.videoHeight||source.naturalHeight||source.height;
+    if(!sourceWidth||!sourceHeight)throw new Error('Foto belum siap diproses.');
+    const maxWidth=1280, scale=Math.min(1,maxWidth/sourceWidth);
+    const resized=document.createElement('canvas');
+    resized.width=Math.max(1,Math.round(sourceWidth*scale));
+    resized.height=Math.max(1,Math.round(sourceHeight*scale));
+    resized.getContext('2d').drawImage(source,0,0,resized.width,resized.height);
+    return resized.toDataURL('image/jpeg',.84);
+  }
+  document.querySelectorAll('.timer-btn[data-time]').forEach(btn=>btn.addEventListener('click',()=>{
+    timer=Number(btn.dataset.time);
+    document.querySelectorAll('.timer-btn[data-time]').forEach(b=>b.classList.toggle('selected',b===btn));
+  }));
+  function stopCamera(){
+    if(stream)stream.getTracks().forEach(track=>track.stop());
+    stream=null;video.srcObject=null;
+    document.getElementById('startCamera').disabled=!sessionReady;
+    document.getElementById('stopCamera').disabled=true;
+    video.style.display='none';uploaded.style.display='none';placeholder.style.display='block';
+  }
+  async function startCamera(){
+    if(cameraRequestPending)return;
+    if(stream&&stream.getVideoTracks().some(track=>track.readyState==='live')){
+      statusText.textContent='Kamera sudah aktif. Posisikan diri lalu ambil foto.';
+      return;
+    }
+    cameraRequestPending=true;
+    document.getElementById('startCamera').disabled=true;
+    document.getElementById('deviceHelp').style.display='none';
+    try{
+      if(!sessionReady)throw new Error('Mulai sesi dari halaman beranda terlebih dahulu.');
+      if(!navigator.mediaDevices?.getUserMedia) throw new Error('Browser tidak mendukung akses kamera.');
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}},audio:false});
+      video.srcObject=stream;video.style.display='block';uploaded.style.display='none';
+      placeholder.style.display='none';
+      await video.play();
+      document.getElementById('stopCamera').disabled=false;
+      statusText.textContent='Kamera aktif. Posisikan dirimu lalu ambil foto.';
+    }catch(error){
+      if(stream)stream.getTracks().forEach(track=>track.stop());
+      stream=null;video.srcObject=null;
+      const help=document.getElementById('deviceHelp');
+      if(error.name==='NotReadableError'||error.name==='AbortError'){
+        statusText.textContent='Kamera sedang digunakan aplikasi atau tab lain.';
+        help.textContent='Tutup aplikasi kamera, Zoom/Meet, serta tab Chrome atau Brave lain yang memakai kamera. Setelah itu tekan Aktifkan Kamera lagi. Pastikan akses kamera untuk localhost diizinkan.';
+        help.style.display='block';
+      }else if(error.name==='NotAllowedError'){
+        statusText.textContent='Izin kamera ditolak. Izinkan kamera untuk localhost dari ikon gembok di bilah alamat, lalu coba lagi.';
+      }else if(error.name==='NotFoundError'){
+        statusText.textContent='Kamera tidak ditemukan. Periksa sambungan perangkat atau unggah foto.';
+      }else{
+        statusText.textContent=`Kamera tidak bisa dibuka: ${error.message||error.name}. Coba unggah foto.`;
+      }
+    }finally{
+      cameraRequestPending=false;
+      document.getElementById('startCamera').disabled=!sessionReady||!!stream;
+    }
+  }
+  document.getElementById('startCamera').addEventListener('click',startCamera);
+  document.getElementById('stopCamera').addEventListener('click',stopCamera);
+  window.addEventListener('pagehide',stopCamera);
+  document.getElementById('topUpload').addEventListener('click',()=>{
+    if(sessionReady)document.getElementById('fileInput').click();
+  });
+  document.getElementById('fileInput').addEventListener('change',e=>{
+    const file=e.target.files[0]; if(!file)return;
+    if(!sessionReady){statusText.textContent='Selesaikan pembayaran simulasi terlebih dahulu.';e.target.value='';return;}
+    if(activePhotoIndex===null){statusText.textContent='Semua slot sudah terisi. Pilih foto yang ingin diulang dari daftar.';e.target.value='';return;}
+    if(uploadedUrl)URL.revokeObjectURL(uploadedUrl);
+    uploadedUrl=URL.createObjectURL(file);uploaded.src=uploadedUrl;uploaded.style.display='block';video.style.display='none';placeholder.style.display='none';
+    statusText.textContent=`Memproses foto ${activePhotoIndex+1}...`;
+    e.target.value='';
+  });
+  async function addCurrentShot(){
+    if(activePhotoIndex===null)return;
+    const position=activePhotoIndex+1,image=makeStoredImage();
+    await apiRequest({action:'save_photo',sessionId:activeSessionId,position,image});
+    capturedPhotos[position-1]=image;
+    const nextPhoto=capturedPhotos.findIndex(photo=>!photo);
+    activePhotoIndex=nextPhoto<0?null:nextPhoto;
+    renderShotGallery();updatePhotoButton();
+    uploaded.style.display='none';
+    const cameraActive=stream&&stream.getVideoTracks().some(track=>track.readyState==='live');
+    video.style.display=cameraActive?'block':'none';placeholder.style.display=cameraActive?'none':'block';
+    if(activePhotoIndex===null){
+      statusText.textContent='Semua foto selesai. Membuka editor foto...';
+      stopCamera();
+      window.location.href=`photo-editor.html?session=${encodeURIComponent(activeSessionId)}`;
+      return;
+    }
+    statusText.textContent=`Foto ${position}/${totalPhotos} tersimpan. ${cameraActive?'Ambil foto berikutnya.':'Unggah foto berikutnya.'}`;
+  }
+  async function takePhoto(){
+    if(!sessionReady){statusText.textContent='Selesaikan pembayaran simulasi terlebih dahulu.';return;}
+    if(activePhotoIndex===null){statusText.textContent='Semua foto sudah diambil. Pilih salah satu untuk diulang.';return;}
+    if(!stream||!stream.getVideoTracks().some(track=>track.readyState==='live')){statusText.textContent='Aktifkan kamera terlebih dahulu atau unggah foto.';return;}
+    const takeBtn=document.getElementById('takePhoto');takeBtn.disabled=true;
+    captureInProgress=true;
+    video.style.display='block';
+    try{
+      for(let i=timer;i>0;i--){
+        countdown.textContent=i;countdown.style.display='block';statusText.textContent='Bersiap...';
+        await new Promise(resolve=>setTimeout(resolve,1000));
+      }
+      countdown.style.display='none';
+      const w=video.videoWidth,h=video.videoHeight;
+      if(!w||!h)throw new Error('Kamera belum siap. Tunggu sebentar lalu coba lagi.');
+      const source=document.createElement('canvas');source.width=w;source.height=h;
+      const sourceCtx=source.getContext('2d');sourceCtx.translate(w,0);sourceCtx.scale(-1,1);sourceCtx.drawImage(video,0,0,w,h);
+      photoSource=source;
+      await addCurrentShot();
+    }catch(error){
+      statusText.textContent=`Foto gagal diproses atau disimpan: ${error.message}`;
+    }finally{
+      captureInProgress=false;countdown.style.display='none';updatePhotoButton();
+    }
+  }
+  document.getElementById('takePhoto').addEventListener('click',takePhoto);
+  document.getElementById('continueEditor').addEventListener('click',()=>{
+    if(capturedPhotos.length===totalPhotos&&capturedPhotos.every(Boolean)){
+      stopCamera();
+      window.location.href=`photo-editor.html?session=${encodeURIComponent(activeSessionId)}`;
+    }
+  });
+  uploaded.addEventListener('load',async()=>{
+    if(!sessionReady||activePhotoIndex===null)return;
+    photoSource=uploaded;
+    try{await addCurrentShot();}
+    catch(err){statusText.textContent=`Foto gagal diproses atau disimpan: ${err.message}`;}
+  });
+  const searchParams=new URLSearchParams(location.search);
+  const resumeSessionId=Number(searchParams.get('session'));
+  const isRetakeMode=searchParams.get('retake')==='1';
+  if(Number.isSafeInteger(resumeSessionId)&&resumeSessionId>0){
+    restoreCaptureSession(resumeSessionId).then(()=>{
+      if(!isRetakeMode&&capturedPhotos.length&&capturedPhotos.every(Boolean)){
+        window.location.href=`photo-editor.html?session=${encodeURIComponent(activeSessionId)}`;
+      }
+    });
+  }else{
+    window.location.replace('index.html');
+  }
+</script>
+</body>
+</html>

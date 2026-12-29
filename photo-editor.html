@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Foto — NakaStudio</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+    :root{--pink:#ff4f91;--ink:#252333;--muted:#858393;--line:#eeeaf1}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(135deg,#fff,#fff9fc 58%,#f6f0ff);color:var(--ink);font-family:'DM Sans',sans-serif}
+    button,select,input{font:inherit}
+    button{cursor:pointer}
+    .topbar{height:72px;background:#ffffffdf;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 6%}
+    .brand{font-weight:800;font-size:20px}.back-link{color:var(--pink);text-decoration:none;font-size:13px;font-weight:700}
+    main{max-width:1120px;margin:0 auto;padding:32px 22px 56px}
+    .intro{text-align:center;margin-bottom:26px}.eyebrow{color:var(--pink);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+    h1{font:700 34px 'Playfair Display',serif;margin:8px 0}.intro p,.muted{color:var(--muted);font-size:14px;line-height:1.6}
+    .editor{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.8fr);gap:20px;align-items:start}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 36px #4b2b5410}
+    .preview-panel{display:grid;justify-items:center;gap:14px}
+    #photoPreview{display:block;width:min(100%,720px);aspect-ratio:4/3;object-fit:contain;background:#f7f3f8;border-radius:13px}
+    .photo-count{width:100%;margin:0;color:var(--muted);font-size:12px}
+    .controls h2{margin:0;font-size:16px}
+    .control-group{margin:18px 0}
+    .control-group label,.group-title{display:block;margin-bottom:9px;font-size:12px;font-weight:800}
+    .select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink)}
+    .backgrounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .background-option{border:2px solid transparent;border-radius:11px;padding:4px;background:#fff;color:var(--ink);font-size:10px;font-weight:700}
+    .background-option.selected{border-color:var(--pink);box-shadow:0 0 0 2px #ff4f9122}
+    .background-option i{font-style:normal}
+    .swatch{display:block;height:38px;margin-bottom:4px;border-radius:7px}
+    .remove-toggle{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:11px;font-size:12px;font-weight:700}
+    .remove-toggle input{width:17px;height:17px;accent-color:var(--pink)}
+    .hint{margin:7px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+    .photo-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+    .photo-choice{min-width:0;padding:5px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;color:var(--ink)}
+    .photo-choice.selected{border-color:var(--pink);box-shadow:0 0 0 2px #ff4f9122}
+    .photo-choice img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#f5eff5}
+    .photo-choice span{display:block;margin:4px 2px 0;font-size:10px;font-weight:700}
+    .actions{display:grid;gap:9px;margin-top:18px}
+    .primary,.secondary{width:100%;padding:13px;border-radius:12px;font-weight:800}
+    .primary{border:0;background:var(--pink);color:#fff}
+    .secondary{border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;text-align:center;font-size:13px}
+    .primary:disabled{opacity:.6;cursor:wait}
+    .status{min-height:18px;margin:12px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+    .loading{color:var(--muted);text-align:center;padding:80px 15px}
+    [hidden]{display:none!important}
+    @media(max-width:760px){.topbar{height:64px;padding:0 16px}main{padding:25px 14px}.intro h1{font-size:28px}.editor{grid-template-columns:1fr}.preview-panel{padding:12px}.controls{padding:16px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">✿ NakaStudio</div>
+    <a class="back-link" id="retakeLink" href="Tugas%20Photoboth.html">← Kembali ambil foto</a>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">Edit sebelum strip</div>
+      <h1>Atur foto kamu</h1>
+      <p>Tambah filter atau hapus dan ganti background. Setiap foto bisa punya editannya sendiri.</p>
+    </section>
+    <div class="loading" id="loadingState">Memuat foto sesi...</div>
+    <section class="editor" id="editor" hidden>
+      <section class="panel preview-panel">
+        <p class="photo-count" id="photoSummary"></p>
+        <canvas id="photoPreview" width="960" height="720" aria-label="Preview foto hasil edit"></canvas>
+        <div class="photo-list" id="photoList"></div>
+      </section>
+      <aside class="panel controls">
+        <h2>Edit foto <span id="selectedPhotoLabel"></span></h2>
+        <div class="control-group">
+          <label for="filterSelect">Filter</label>
+          <select class="select" id="filterSelect">
+            <option value="none">Original</option>
+            <option value="warm">Warm</option>
+            <option value="mono">Hitam putih</option>
+            <option value="vintage">Vintage</option>
+            <option value="bright">Cerah</option>
+            <option value="soft">Soft</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="group-title">Background</span>
+          <div class="backgrounds" id="backgroundOptions">
+            <button type="button" class="background-option selected" data-background="pink"><i class="swatch" style="background:linear-gradient(135deg,#ffc1d8,#ffe9ee)"></i>Pink</button>
+            <button type="button" class="background-option" data-background="lavender"><i class="swatch" style="background:linear-gradient(135deg,#c7b9ff,#e9ddff)"></i>Lavender</button>
+            <button type="button" class="background-option" data-background="mint"><i class="swatch" style="background:linear-gradient(135deg,#b8eadb,#e0f6e9)"></i>Mint</button>
+            <button type="button" class="background-option" data-background="sunset"><i class="swatch" style="background:linear-gradient(135deg,#ffb17a,#ff6d9b)"></i>Sunset</button>
+            <button type="button" class="background-option" data-background="sky"><i class="swatch" style="background:linear-gradient(135deg,#9edbff,#d7f4ff)"></i>Sky</button>
+            <button type="button" class="background-option" data-background="cream"><i class="swatch" style="background:linear-gradient(135deg,#f5dfb8,#fff4df)"></i>Cream</button>
+            <button type="button" class="background-option" data-background="garden"><i class="swatch" style="background:linear-gradient(#9cdef5 0 50%,#77c883 50%,#358c59)"></i>Taman</button>
+            <button type="button" class="background-option" data-background="beach"><i class="swatch" style="background:linear-gradient(#87d8f6 0 45%,#55c4d2 45% 68%,#f4d899 68%)"></i>Pantai</button>
+            <button type="button" class="background-option" data-background="studio"><i class="swatch" style="background:linear-gradient(135deg,#f4c9df,#c9c4ff)"></i>Studio</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="remove-toggle"><input type="checkbox" id="removeBackground"> Hapus background foto</label>
+          <p class="hint">Aktifkan untuk mengganti latar. Pemrosesan perlu internet dan mungkin memerlukan beberapa detik.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="continueToStrip" disabled>Simpan edit &amp; lanjut ke strip</button>
+          <a class="secondary" id="backToBooth" href="Tugas%20Photoboth.html">Kembali ke foto booth</a>
+        </div>
+        <p class="status" id="editorStatus" role="status"></p>
+      </aside>
+    </section>
+  </main>
+  <script>
+    const sessionId=Number(new URLSearchParams(location.search).get('session'));
+    const canvas=document.getElementById('photoPreview');
+    const context=canvas.getContext('2d');
+    const status=document.getElementById('editorStatus');
+    const saveButton=document.getElementById('continueToStrip');
+    const filterValues={none:'none',warm:'saturate(1.12) sepia(.14)',mono:'grayscale(1)',vintage:'sepia(.28) saturate(.82) contrast(.94)',bright:'brightness(1.12) saturate(1.08)',soft:'brightness(1.04) contrast(.9) saturate(.9)'};
+    const backgrounds={
+      pink:['#ffc1d8','#ffe9ee'],lavender:['#c7b9ff','#e9ddff'],mint:['#b8eadb','#e0f6e9'],
+      sunset:['#ffb17a','#ff6d9b'],sky:['#9edbff','#d7f4ff'],cream:['#f5dfb8','#fff4df'],
+      studio:['#f4c9df','#c9c4ff']
+    };
+    let photos=[],edits=[],selectedIndex=0,segmenter=null,segmenterPromise=null,resolveSegmentation=null,segmentationQueue=Promise.resolve(),renderVersion=0,isSaving=false;
+
+    async function apiRequest(data){
+      const response=await fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const result=await response.json().catch(()=>({error:'Respons server tidak valid. Jalankan aplikasi melalui Apache XAMPP.'}));
+      if(!response.ok)throw new Error(result.error||'Permintaan server gagal.');
+      return result;
+    }
+    function loadImage(path){
+      return new Promise((resolve,reject)=>{
+        const image=new Image();
+        image.onload=()=>resolve(image);
+        image.onerror=()=>reject(new Error('Foto sesi gagal dimuat.'));
+        image.src=path;
+      });
+    }
+    function drawCover(target,source,sourceWidth,sourceHeight,targetWidth,targetHeight){
+      const scale=Math.max(targetWidth/sourceWidth,targetHeight/sourceHeight);
+      const cropWidth=targetWidth/scale,cropHeight=targetHeight/scale;
+      target.drawImage(source,(sourceWidth-cropWidth)/2,(sourceHeight-cropHeight)/2,cropWidth,cropHeight,0,0,targetWidth,targetHeight);
+    }
+    function drawBackground(name){
+      if(name==='garden'||name==='beach'){
+        const beach=name==='beach',gradient=context.createLinearGradient(0,0,canvas.width,canvas.height);
+        if(beach){
+          gradient.addColorStop(0,'#87d8f6');gradient.addColorStop(.43,'#d7f4ff');gradient.addColorStop(.44,'#55c4d2');
+          gradient.addColorStop(.67,'#65d2d1');gradient.addColorStop(.68,'#f4d899');gradient.addColorStop(1,'#fff0c8');
+        }else{
+          gradient.addColorStop(0,'#9cdef5');gradient.addColorStop(.56,'#d4f4e7');gradient.addColorStop(.57,'#78c880');gradient.addColorStop(1,'#3d9b60');
+        }
+        context.fillStyle=gradient;context.fillRect(0,0,canvas.width,canvas.height);
+        if(beach){
+          context.fillStyle='#fff3c4';context.beginPath();context.arc(canvas.width*.78,canvas.height*.16,52,0,Math.PI*2);context.fill();
+        }else{
+          context.fillStyle='#ffe995';context.beginPath();context.arc(canvas.width*.82,canvas.height*.18,50,0,Math.PI*2);context.fill();
+        }
+        return;
+      }
+      const colors=backgrounds[name]||backgrounds.pink;
+      const gradient=context.createLinearGradient(0,0,canvas.width,canvas.height);
+      gradient.addColorStop(0,colors[0]);gradient.addColorStop(1,colors[1]);
+      context.fillStyle=gradient;context.fillRect(0,0,canvas.width,canvas.height);
+    }
+    async function getSegmentation(image){
+      if(!segmenterPromise){
+        segmenterPromise=new Promise((resolve,reject)=>{
+          const script=document.createElement('script');
+          script.src='https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js';
+          script.onload=resolve;script.onerror=()=>reject(new Error('Model background remover tidak dapat dimuat.'));
+          document.head.appendChild(script);
+        }).then(()=>{
+          if(!window.SelfieSegmentation)throw new Error('Library background remover tidak tersedia.');
+          segmenter=new window.SelfieSegmentation({locateFile:file=>`https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`});
+          segmenter.setOptions({modelSelection:1});
+          segmenter.onResults(results=>{
+            if(resolveSegmentation){const resolve=resolveSegmentation;resolveSegmentation=null;resolve(results.segmentationMask);}
+          });
+          return segmenter;
+        }).catch(error=>{segmenterPromise=null;throw error;});
+      }
+      const task=segmentationQueue.catch(()=>{}).then(async()=>{
+        const model=await segmenterPromise;
+        const maskPromise=new Promise(resolve=>{resolveSegmentation=resolve;});
+        try{await model.send({image});return await maskPromise;}
+        finally{resolveSegmentation=null;}
+      });
+      segmentationQueue=task.catch(()=>{});
+      return task;
+    }
+    async function renderPhoto(index){
+      const version=++renderVersion,image=photos[index],settings=edits[index];
+      if(!image)return;
+      canvas.width=960;canvas.height=720;
+      drawBackground(settings.background);
+      if(settings.removeBackground){
+        status.textContent='Menghapus background foto...';
+        const mask=await getSegmentation(image);
+        if(version!==renderVersion)return;
+        const subject=document.createElement('canvas');subject.width=canvas.width;subject.height=canvas.height;
+        const subjectContext=subject.getContext('2d');
+        subjectContext.filter=filterValues[settings.filter];
+        drawCover(subjectContext,image,image.naturalWidth,image.naturalHeight,subject.width,subject.height);
+        subjectContext.filter='none';
+        subjectContext.globalCompositeOperation='destination-in';
+        drawCover(subjectContext,mask,mask.width||mask.naturalWidth,mask.height||mask.naturalHeight,subject.width,subject.height);
+        context.drawImage(subject,0,0);
+      }else{
+        context.filter=filterValues[settings.filter];
+        drawCover(context,image,image.naturalWidth,image.naturalHeight,canvas.width,canvas.height);
+        context.filter='none';
+      }
+      if(version===renderVersion){
+        const thumbnail=document.querySelector(`[data-photo-index="${index}"] img`);
+        if(thumbnail){
+          const previewImage=canvas.toDataURL('image/jpeg',.82);
+          edits[index].previewDataUrl=previewImage;
+          thumbnail.src=previewImage;
+        }
+        status.textContent=settings.removeBackground
+          ?'Preview siap. Editan ini akan disimpan ke foto yang dipilih.'
+          :'Filter diterapkan. Aktifkan hapus background jika ingin mengganti latar.';
+      }
+    }
+    function renderPhotoList(){
+      const list=document.getElementById('photoList');list.replaceChildren();
+      photos.forEach((photo,index)=>{
+        const button=document.createElement('button');button.type='button';button.dataset.photoIndex=String(index);
+        button.className=`photo-choice${index===selectedIndex?' selected':''}`;
+        const thumbnail=document.createElement('img');thumbnail.src=edits[index].previewDataUrl||photo.src;thumbnail.alt=`Foto ${index+1}`;
+        const label=document.createElement('span');label.textContent=`Foto ${index+1}`;
+        button.append(thumbnail,label);
+        button.addEventListener('click',()=>selectPhoto(index));
+        list.append(button);
+      });
+    }
+    function selectPhoto(index){
+      if(isSaving)return;
+      selectedIndex=index;
+      const settings=edits[index];
+      document.getElementById('selectedPhotoLabel').textContent=`${index+1}`;
+      document.getElementById('filterSelect').value=settings.filter;
+      document.getElementById('removeBackground').checked=settings.removeBackground;
+      document.querySelectorAll('[data-background]').forEach(button=>button.classList.toggle('selected',button.dataset.background===settings.background));
+      renderPhotoList();
+      renderPhoto(index).catch(error=>{status.textContent=`Foto gagal diproses: ${error.message}`;});
+    }
+    document.getElementById('filterSelect').addEventListener('change',event=>{
+      if(isSaving)return;
+      edits[selectedIndex].filter=event.target.value;
+      renderPhoto(selectedIndex).catch(error=>{status.textContent=`Filter gagal diterapkan: ${error.message}`;});
+    });
+    document.getElementById('removeBackground').addEventListener('change',event=>{
+      if(isSaving)return;
+      edits[selectedIndex].removeBackground=event.target.checked;
+      renderPhoto(selectedIndex).catch(error=>{status.textContent=`Background gagal diproses: ${error.message}`;});
+    });
+    document.querySelectorAll('[data-background]').forEach(button=>button.addEventListener('click',()=>{
+      if(isSaving)return;
+      edits[selectedIndex].background=button.dataset.background;
+      edits[selectedIndex].removeBackground=true;
+      document.getElementById('removeBackground').checked=true;
+      document.querySelectorAll('[data-background]').forEach(option=>option.classList.toggle('selected',option===button));
+      renderPhoto(selectedIndex).catch(error=>{status.textContent=`Background gagal diterapkan: ${error.message}`;});
+    }));
+    saveButton.addEventListener('click',async()=>{
+      saveButton.disabled=true;isSaving=true;
+      try{
+        for(let index=0;index<photos.length;index++){
+          status.textContent=`Menyimpan edit foto ${index+1} dari ${photos.length}...`;
+          await renderPhoto(index);
+          const image=canvas.toDataURL('image/jpeg',.88);
+          await apiRequest({action:'save_photo',sessionId,position:index+1,image});
+        }
+        status.textContent='Edit tersimpan. Membuka editor strip...';
+        window.location.href=`strip-editor.html?session=${encodeURIComponent(sessionId)}`;
+      }catch(error){
+        status.textContent=`Edit foto belum tersimpan: ${error.message}`;
+        saveButton.disabled=false;isSaving=false;
+      }
+    });
+    async function initialize(){
+      if(!Number.isSafeInteger(sessionId)||sessionId<1){
+        document.getElementById('loadingState').textContent='ID sesi tidak valid. Kembali ke halaman photo booth.';
+        return;
+      }
+      const boothUrl=`Tugas%20Photoboth.html?session=${encodeURIComponent(sessionId)}&retake=1`;
+      document.getElementById('retakeLink').href=boothUrl;
+      document.getElementById('backToBooth').href=boothUrl;
+      try{
+        const result=await apiRequest({action:'get_editor',sessionId});
+        photos=await Promise.all(result.photos.map(photo=>loadImage(photo.file_path)));
+        edits=photos.map(()=>({filter:'none',background:'pink',removeBackground:false}));
+        if(!photos.length)throw new Error('Belum ada foto di sesi ini.');
+        document.getElementById('photoSummary').textContent=`${photos.length} foto · Pilih foto untuk mengatur editan masing-masing.`;
+        document.getElementById('loadingState').hidden=true;
+        document.getElementById('editor').hidden=false;
+        saveButton.disabled=false;
+        selectPhoto(0);
+      }catch(error){
+        document.getElementById('loadingState').textContent=error.message;
+      }
+    }
+    initialize();
+  </script>
+</body>
+</html>
