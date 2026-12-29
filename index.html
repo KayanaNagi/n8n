@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NakaStudio — Photo Booth</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+    :root{--pink:#ff4f91;--ink:#252333;--muted:#858393;--line:#eeeaf1}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 30%,#f0eaff 0,transparent 35%),radial-gradient(ellipse at 20% 75%,#ffe8f1 0,transparent 36%),#fffafd;color:var(--ink);font-family:'DM Sans',sans-serif}
+    .topbar{height:76px;display:flex;align-items:center;padding:0 7%;border-bottom:1px solid #eeeaf1;background:#ffffffc9}
+    .brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.7px}
+    .brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#ff78a9,#a78bfa 55%,#58c9d6);color:#fff;font-size:20px;box-shadow:0 5px 14px #f6a4c766}
+    main{width:min(1120px,100%);margin:0 auto;padding:72px 28px 60px}
+    .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:52px;align-items:center}
+    .eyebrow{color:#ed347b;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+    h1{max-width:620px;margin:12px 0 16px;font:700 clamp(42px,6vw,68px)/1.06 'Playfair Display',serif;letter-spacing:-1.6px}
+    .intro{max-width:480px;margin:0;color:var(--muted);font-size:16px;line-height:1.75}
+    .actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:27px}
+    .primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 23px;border:0;border-radius:999px;background:var(--pink);color:#fff;text-decoration:none;font-size:14px;font-weight:800;box-shadow:0 10px 24px #ff4f9138;transition:transform .18s,box-shadow .18s}
+    .primary:hover{transform:translateY(-2px);box-shadow:0 14px 28px #ff4f9148}
+    .note{color:var(--muted);font-size:12px}
+    .preview-area{position:relative;display:grid;place-items:center;min-height:390px}
+    .glow{position:absolute;width:310px;height:310px;border-radius:50%;background:#ffe5ef;filter:blur(35px)}
+    .strip{position:relative;width:210px;padding:18px 17px 20px;background:#fff;border-radius:8px;box-shadow:0 24px 70px #45334c2b;transform:rotate(4deg)}
+    .strip-title{margin:0 0 11px;text-align:center;color:#ed347b;font-size:11px;font-weight:800;letter-spacing:1.5px}
+    .strip-image{height:103px;margin:0 0 9px;border-radius:4px;background:radial-gradient(ellipse at 50% 42%,#edbbad 0 15%,transparent 15.8%),radial-gradient(ellipse at 50% 108%,#45364e 0 37%,transparent 37.8%),linear-gradient(135deg,#ffc0d8,#c5bbf7 55%,#a7dece)}
+    .strip-image:nth-of-type(3){background:radial-gradient(ellipse at 50% 42%,#edbbad 0 15%,transparent 15.8%),radial-gradient(ellipse at 50% 108%,#57505c 0 37%,transparent 37.8%),linear-gradient(135deg,#b4e8d8,#f1d0e2 55%,#b5cafa)}
+    .strip-image:nth-of-type(4){background:radial-gradient(ellipse at 50% 42%,#edbbad 0 15%,transparent 15.8%),radial-gradient(ellipse at 50% 108%,#4c3b4e 0 37%,transparent 37.8%),linear-gradient(135deg,#ffd29f,#ffa8b9 55%,#aaa8ee)}
+    .strip-date{margin-top:13px;text-align:center;color:#8f8995;font-size:8px;letter-spacing:.6px}
+    .sparkle{position:absolute;color:#ff77a9;font-size:25px}.sparkle.one{top:48px;right:30px}.sparkle.two{bottom:52px;left:25px;font-size:19px;color:#a78bfa}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:52px}
+    .step{padding:18px;border:1px solid #f0eaf0;border-radius:16px;background:#ffffffb8}
+    .step-number{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#fff0f6;color:#ed347b;font-size:12px;font-weight:800}
+    .step h2{margin:12px 0 5px;font-size:14px}
+    .step p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+    .payment-overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#211a2dcc;backdrop-filter:blur(8px)}
+    .payment-card{width:min(520px,100%);max-height:92vh;overflow:auto;padding:26px;border-radius:22px;background:#fff;box-shadow:0 24px 80px #17111d66}
+    .payment-overlay[hidden],.payment-card[hidden],.payment-step[hidden]{display:none}
+    .payment-card h2{margin:5px 0 8px;font:700 25px 'Playfair Display',serif}
+    .payment-copy{margin:0 0 15px;color:var(--muted);font-size:13px;line-height:1.6}
+    .payment-summary{display:flex;justify-content:space-between;align-items:center;margin:15px 0;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff8fb}
+    .payment-summary strong{font-size:19px}
+    .qr-card{display:grid;justify-items:center;gap:10px;margin:12px 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff8fb}
+    #demoQr{width:190px;height:190px;border:8px solid #fff;border-radius:8px;background:#fff;image-rendering:pixelated}
+    .order-code{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px}
+    .qr-warning{max-width:330px;margin:0;text-align:center;color:#8b4c63;font-size:11px;line-height:1.55}
+    .count-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+    .count-option{padding:13px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);font-weight:700}
+    .count-option.selected{border-color:var(--pink);background:#fff5f9;box-shadow:0 0 0 2px #ff4f9122}
+    .payment-action{width:100%;padding:14px;border:0;border-radius:13px;background:var(--pink);color:#fff;font-weight:800}
+    .payment-action:disabled{opacity:.6;cursor:wait}
+    .payment-error{min-height:18px;margin-top:9px;color:#bd2354;font-size:12px}
+    footer{padding:0 20px 24px;text-align:center;color:#9a95a0;font-size:11px}
+    @media(max-width:720px){.topbar{height:66px;padding:0 18px}main{padding:48px 20px 38px}.hero{grid-template-columns:1fr;gap:10px}.preview-area{min-height:320px;grid-row:1}.copy{text-align:center}.intro{margin:0 auto;font-size:14px}.actions{justify-content:center}.steps{grid-template-columns:1fr;margin-top:25px}.step{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:start}.step h2{margin:1px 0 4px}.step p{grid-column:2}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✿</span> NakaStudio</div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="copy">
+        <div class="eyebrow">Your little photo corner</div>
+        <h1>Capture your best moments.</h1>
+        <p class="intro">Bikin photo strip versimu sendiri. Ambil foto, edit dengan filter dan background pilihan, lalu pilih desain strip favoritmu.</p>
+        <div class="actions">
+          <button class="primary" type="button" id="startPhoto">Mulai foto <span aria-hidden="true">→</span></button>
+          <span class="note">Pembayaran simulasi dan jumlah foto diatur di sini.</span>
+        </div>
+      </div>
+      <div class="preview-area" aria-label="Contoh desain photo strip">
+        <div class="glow"></div>
+        <span class="sparkle one" aria-hidden="true">✦</span>
+        <span class="sparkle two" aria-hidden="true">✧</span>
+        <div class="strip">
+          <div class="strip-title">NAKASTUDIO</div>
+          <div class="strip-image"></div>
+          <div class="strip-image"></div>
+          <div class="strip-image"></div>
+          <div class="strip-date">A LITTLE MOMENT TO KEEP</div>
+        </div>
+      </div>
+    </section>
+    <section class="steps" aria-label="Urutan penggunaan">
+      <article class="step"><span class="step-number">1</span><div><h2>Ambil foto</h2><p>Pilih jumlah foto, lalu gunakan kamera atau unggah gambar.</p></div></article>
+      <article class="step"><span class="step-number">2</span><div><h2>Edit gayamu</h2><p>Atur filter dan background untuk setiap foto.</p></div></article>
+      <article class="step"><span class="step-number">3</span><div><h2>Pilih desain strip</h2><p>Simpan dan unduh hasil photo strip buatanmu.</p></div></article>
+    </section>
+  </main>
+  <footer>NakaStudio Photo Booth</footer>
+  <section class="payment-overlay" id="paymentOverlay" hidden>
+    <div class="payment-card" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+      <div class="eyebrow">Mulai sesi foto</div>
+      <div class="payment-step" id="paymentStep">
+        <h2 id="paymentTitle">Pembayaran QRIS simulasi</h2>
+        <p class="payment-copy">Kode pembayaran ini hanya demo, tidak terhubung ke bank/e-wallet dan tidak menerima uang sungguhan.</p>
+        <div class="payment-summary"><span>1 sesi photo strip</span><strong>Rp10.000</strong></div>
+        <button class="payment-action" id="createPayment">Buat QRIS demo</button>
+        <div id="qrPanel" hidden>
+          <div class="qr-card">
+            <canvas id="demoQr" width="210" height="210" aria-label="Ilustrasi QRIS demo, bukan kode pembayaran"></canvas>
+            <div class="order-code" id="orderCode"></div>
+            <p class="qr-warning">QRIS simulasi — kode ini hanya ilustrasi, tidak dapat dipindai atau digunakan untuk transfer. Jangan kirim pembayaran sungguhan.</p>
+          </div>
+          <button class="payment-action" id="confirmPayment">Konfirmasi pembayaran simulasi</button>
+        </div>
+      </div>
+      <div class="payment-step" id="photoSetup" hidden>
+        <h2 id="photoSetupTitle">Pilih jumlah foto</h2>
+        <p class="payment-copy">Pembayaran simulasi berhasil. Tentukan jumlah foto untuk sesi ini.</p>
+        <div class="count-options">
+          <button class="count-option selected" data-photo-count="3">3 foto</button>
+          <button class="count-option" data-photo-count="4">4 foto</button>
+          <button class="count-option" data-photo-count="6">6 foto</button>
+        </div>
+        <button class="payment-action" id="continueToBooth">Lanjut ke studio foto</button>
+      </div>
+      <div class="payment-error" id="paymentError" role="status"></div>
+    </div>
+  </section>
+  <script>
+    let activeSessionId=null,selectedPhotoCount=3;
+    const overlay=document.getElementById('paymentOverlay');
+    const paymentError=document.getElementById('paymentError');
+    async function apiRequest(data){
+      const response=await fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const result=await response.json().catch(()=>({error:'Respons server tidak valid. Jalankan aplikasi melalui Apache XAMPP.'}));
+      if(!response.ok)throw new Error(result.error||'Permintaan server gagal.');
+      return result;
+    }
+    function drawDemoQr(seedText){
+      const qr=document.getElementById('demoQr'),target=qr.getContext('2d'),size=29,cell=6,offset=18;
+      target.fillStyle='#fff';target.fillRect(0,0,qr.width,qr.height);
+      let seed=0;
+      for(const character of seedText)seed=(seed*31+character.charCodeAt(0))>>>0;
+      const cells=Array.from({length:size},()=>Array(size).fill(false));
+      const reserved=Array.from({length:size},()=>Array(size).fill(false));
+      const finder=(left,top)=>{
+        for(let y=-1;y<=7;y++)for(let x=-1;x<=7;x++){
+          const px=left+x,py=top+y;
+          if(px<0||py<0||px>=size||py>=size)continue;
+          reserved[py][px]=true;
+          cells[py][px]=x>=0&&x<=6&&y>=0&&y<=6&&(x===0||x===6||y===0||y===6||(x>=2&&x<=4&&y>=2&&y<=4));
+        }
+      };
+      finder(0,0);finder(size-7,0);finder(0,size-7);
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        if(reserved[y][x])continue;
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        cells[y][x]=(seed>>>28)>7;
+      }
+      target.fillStyle='#242333';
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(cells[y][x])target.fillRect(offset+x*cell,offset+y*cell,cell,cell);
+      target.fillStyle='#fff';target.fillRect(79,92,52,26);
+      target.fillStyle='#ed347b';target.font='800 14px sans-serif';target.textAlign='center';target.fillText('DEMO',105,110);
+    }
+    document.getElementById('startPhoto').addEventListener('click',()=>{
+      paymentError.textContent='';
+      document.getElementById('paymentStep').hidden=false;
+      document.getElementById('photoSetup').hidden=true;
+      document.getElementById('createPayment').hidden=false;
+      document.getElementById('createPayment').disabled=false;
+      document.getElementById('createPayment').textContent='Buat QRIS demo';
+      document.getElementById('qrPanel').hidden=true;
+      document.getElementById('confirmPayment').disabled=false;
+      overlay.hidden=false;
+    });
+    document.querySelectorAll('[data-photo-count]').forEach(button=>button.addEventListener('click',()=>{
+      selectedPhotoCount=Number(button.dataset.photoCount);
+      document.querySelectorAll('[data-photo-count]').forEach(option=>option.classList.toggle('selected',option===button));
+    }));
+    document.getElementById('createPayment').addEventListener('click',async event=>{
+      const button=event.currentTarget;
+      button.disabled=true;paymentError.textContent='';
+      try{
+        const result=await apiRequest({action:'pay'});
+        activeSessionId=result.sessionId;
+        document.getElementById('orderCode').textContent=result.orderCode;
+        drawDemoQr(result.orderCode);
+        document.getElementById('qrPanel').hidden=false;
+        button.hidden=true;
+      }catch(error){
+        paymentError.textContent=error.message;
+        button.disabled=false;
+      }
+    });
+    document.getElementById('confirmPayment').addEventListener('click',async event=>{
+      const button=event.currentTarget;
+      button.disabled=true;paymentError.textContent='';
+      try{
+        await apiRequest({action:'confirm_payment',sessionId:activeSessionId});
+        document.getElementById('paymentStep').hidden=true;
+        document.getElementById('photoSetup').hidden=false;
+      }catch(error){
+        paymentError.textContent=error.message;
+        button.disabled=false;
+      }
+    });
+    document.getElementById('continueToBooth').addEventListener('click',async event=>{
+      const button=event.currentTarget;
+      button.disabled=true;paymentError.textContent='';
+      try{
+        await apiRequest({action:'configure',sessionId:activeSessionId,photoCount:selectedPhotoCount});
+        window.location.href=`Tugas%20Photoboth.html?session=${encodeURIComponent(activeSessionId)}`;
+      }catch(error){
+        paymentError.textContent=error.message;
+        button.disabled=false;
+      }
+    });
+    overlay.addEventListener('click',event=>{
+      if(event.target===overlay)overlay.hidden=true;
+    });
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape')overlay.hidden=true;
+    });
+  </script>
+</body>
+</html>

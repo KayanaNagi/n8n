@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desain Photo Strip — NakaStudio</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+    :root{--pink:#ff4f91;--ink:#252333;--muted:#858393;--line:#eeeaf1}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(135deg,#fff,#fff9fc 58%,#f6f0ff);color:var(--ink);font-family:'DM Sans',sans-serif}
+    button{font:inherit;cursor:pointer}
+    .topbar{height:76px;background:#ffffffdf;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 6%}
+    .brand{font-weight:800;font-size:20px}.back-link{color:var(--pink);text-decoration:none;font-size:13px;font-weight:700}
+    main{max-width:1060px;margin:0 auto;padding:40px 22px 60px}
+    .intro{text-align:center;margin-bottom:28px}.eyebrow{color:var(--pink);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+    h1{font:700 34px 'Playfair Display',serif;margin:8px 0}.intro p,.muted{color:var(--muted);font-size:14px;line-height:1.6}
+    .editor{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;align-items:start}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 36px #4b2b5410}
+    .panel h2{font-size:16px;margin:0 0 8px}.design-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
+    .design-option{display:grid;grid-template-columns:37px minmax(0,1fr);gap:8px;align-items:center;min-width:0;padding:8px;border:1px solid var(--line);border-radius:13px;background:#fff;text-align:left;color:var(--ink)}
+    .design-option.selected{border-color:var(--pink);background:#fff7fa;box-shadow:0 0 0 2px #ff4f9122}
+    .sample{width:35px;height:58px;border:4px solid white;box-shadow:0 1px 5px #0003;background:linear-gradient(180deg,#ffc1d8 0 29%,#fff 29% 33%,#c9baff 33% 63%,#fff 63% 67%,#aee8dd 67%)}
+    .sample.pastel{background:linear-gradient(180deg,#fff1f6 0 15%,#ffc7dd 15% 38%,#fff1f6 38% 42%,#c9baff 42% 65%,#fff1f6 65% 69%,#aee8dd 69% 92%,#fff1f6 92%)}
+    .sample.film{border:5px dotted #292532;background:linear-gradient(180deg,#fff 0 29%,#222 29% 34%,#fff 34% 64%,#222 64% 69%,#fff 69%)}
+    .sample.minimal{background:linear-gradient(180deg,#fff 0 28%,#ddd 28% 30%,#fff 30% 60%,#ddd 60% 62%,#fff 62%)}
+    .sample.retro{background:linear-gradient(180deg,#f6dfb4 0 16%,#c96548 16% 39%,#f6dfb4 39% 43%,#83a18a 43% 66%,#f6dfb4 66% 70%,#df9f58 70%)}
+    .sample.midnight{border-color:#252333;background:linear-gradient(180deg,#252333 0 13%,#f2c879 13% 17%,#424054 17% 43%,#f2c879 43% 47%,#353344 47% 73%,#f2c879 73% 77%,#252333 77%)}
+    .design-name{font-size:13px;font-weight:800}.design-description{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+    .primary{width:100%;border:0;border-radius:13px;padding:14px;background:var(--pink);color:#fff;font-weight:800}
+    .primary:disabled{opacity:.6;cursor:wait}.error{min-height:20px;margin-top:9px;color:#bd2354;font-size:12px}
+    .new-session{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:13px;padding:13px;background:#fff;color:var(--ink);font-weight:700}
+    .new-session[hidden]{display:none}
+    .email-form{display:grid;gap:8px;margin-top:12px}
+    .email-form[hidden]{display:none}
+    .email-form label{font-size:12px;font-weight:800}
+    .email-form input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px}
+    .preview{display:grid;justify-items:center;gap:14px;min-height:390px}
+    #stripPreview{max-width:min(100%,400px);max-height:68vh;object-fit:contain;background:#fff;border-radius:10px;box-shadow:0 14px 44px #29182e24}
+    .empty{color:var(--muted);text-align:center;padding:70px 20px;font-size:13px}
+    .secondary{display:inline-flex;text-decoration:none;justify-content:center;border:1px solid var(--line);border-radius:13px;padding:12px 18px;background:#fff;color:var(--ink);font-size:13px;font-weight:700}
+    .secondary[hidden]{display:none}
+    .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+    @media(max-width:720px){.topbar{height:64px;padding:0 17px}main{padding:27px 14px}.intro h1{font-size:28px}.editor{grid-template-columns:1fr}.preview{min-height:240px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">✿ NakaStudio</div>
+    <a class="back-link" id="backToBooth" href="photo-editor.html">← Kembali ke edit foto</a>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">Langkah terakhir</div>
+      <h1>Desain photo strip kamu</h1>
+      <p>Pilih tampilan yang kamu suka. Kamu bisa kembali ke editor foto untuk mengubah hasilnya.</p>
+    </section>
+    <section class="editor">
+      <aside class="panel">
+        <h2>Pilih desain strip</h2>
+        <p class="muted" id="photoSummary">Memuat foto sesi...</p>
+        <div class="design-list">
+          <button class="design-option selected" data-design="classic">
+            <span class="sample"></span><span class="design-name">Classic<span class="design-description">Aksen pink</span></span>
+          </button>
+          <button class="design-option" data-design="pastel">
+            <span class="sample pastel"></span><span class="design-name">Pastel<span class="design-description">Warna lembut</span></span>
+          </button>
+          <button class="design-option" data-design="film">
+            <span class="sample film"></span><span class="design-name">Film<span class="design-description">Analog klasik</span></span>
+          </button>
+          <button class="design-option" data-design="minimal">
+            <span class="sample minimal"></span><span class="design-name">Minimal<span class="design-description">Bersih &amp; simpel</span></span>
+          </button>
+          <button class="design-option" data-design="retro">
+            <span class="sample retro"></span><span class="design-name">Retro<span class="design-description">Nuansa vintage</span></span>
+          </button>
+          <button class="design-option" data-design="midnight">
+            <span class="sample midnight"></span><span class="design-name">Midnight<span class="design-description">Gelap &amp; elegan</span></span>
+          </button>
+        </div>
+        <button class="primary" id="saveStrip" disabled>Simpan desain &amp; unduh strip</button>
+        <form class="email-form" id="emailForm" hidden>
+          <label for="emailAddress">Kirim hasil strip ke email</label>
+          <input id="emailAddress" type="email" name="email" autocomplete="email" maxlength="254" placeholder="nama@email.com" required>
+          <button class="new-session" id="sendEmail" type="submit">Kirim ke email</button>
+        </form>
+        <button class="new-session" id="newSession" hidden>Selesai &amp; kembali ke beranda</button>
+        <div class="error" id="editorStatus" role="status"></div>
+      </aside>
+      <section class="panel preview">
+        <div class="empty" id="loadingState">Memuat foto dari sesi...</div>
+        <canvas id="stripPreview" hidden></canvas>
+        <div class="actions">
+          <a class="secondary" id="editPhotos" href="#">Edit ulang foto</a>
+          <a class="secondary" id="downloadStrip" href="#" download="nakastudio-photo-strip.png" hidden>Unduh photo strip</a>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script>
+    const sessionId=Number(new URLSearchParams(location.search).get('session'));
+    const preview=document.getElementById('stripPreview');
+    const context=preview.getContext('2d');
+    const saveButton=document.getElementById('saveStrip');
+    const status=document.getElementById('editorStatus');
+    const designs={
+      classic:{background:'#fff9fc',accent:'#ff4f91',text:'#514454',inset:38,mat:'#fff'},
+      pastel:{background:'#fff0f6',accent:'#aa6d9d',text:'#55445c',inset:38,mat:'#fff'},
+      film:{background:'#24212d',accent:'#f6e8c4',text:'#fff8e9',inset:76,mat:'#111',film:true},
+      minimal:{background:'#fff',accent:'#4d4952',text:'#514d55',inset:45,mat:'#fff',minimal:true},
+      retro:{background:'#f6e7c9',accent:'#b7503d',text:'#68473a',inset:48,mat:'#fff5df',retro:true},
+      midnight:{background:'#252333',accent:'#f2c879',text:'#fff8e9',inset:48,mat:'#393448',midnight:true}
+    };
+    let photos=[],selectedDesign='classic',renderedData=null;
+
+    async function apiRequest(data){
+      const response=await fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const result=await response.json().catch(()=>({error:'Respons server tidak valid. Jalankan melalui Apache XAMPP.'}));
+      if(!response.ok)throw new Error(result.error||'Permintaan server gagal.');
+      return result;
+    }
+
+    function loadImage(path){
+      return new Promise((resolve,reject)=>{
+        const image=new Image();
+        image.onload=()=>resolve(image);
+        image.onerror=()=>reject(new Error('Foto sesi gagal dimuat.'));
+        image.src=path;
+      });
+    }
+
+    async function renderStrip(){
+      const theme=designs[selectedDesign],width=600,inset=theme.inset;
+      const photoWidth=width-inset*2,photoHeight=Math.round(photoWidth*.75),gap=18;
+      const top=70,bottom=72;
+      preview.width=width;preview.height=top+photos.length*(photoHeight+gap)-gap+bottom;
+      context.fillStyle=theme.background;context.fillRect(0,0,preview.width,preview.height);
+      context.textAlign='center';context.fillStyle=theme.accent;
+      context.font=theme.retro?'800 21px Georgia,serif':'800 21px sans-serif';
+      context.fillText(theme.minimal?'nakastudio':'NAKASTUDIO',width/2,34);
+      context.fillStyle=theme.text;context.font='600 12px sans-serif';
+      context.fillText(`${photos.length} PHOTO${photos.length===1?'':'S'}  •  ${new Date().toLocaleDateString('id-ID')}`,width/2,53);
+      if(theme.retro){
+        context.fillStyle=theme.accent;
+        context.beginPath();context.arc(58,31,5,0,Math.PI*2);context.arc(width-58,31,5,0,Math.PI*2);context.fill();
+      }
+      for(let index=0;index<photos.length;index++){
+        const image=photos[index],x=inset,y=top+index*(photoHeight+gap);
+        context.fillStyle=theme.mat;
+        context.fillRect(x-5,y-5,photoWidth+10,photoHeight+10);
+        const scale=Math.max(photoWidth/image.width,photoHeight/image.height);
+        const cropWidth=photoWidth/scale,cropHeight=photoHeight/scale;
+        context.drawImage(image,(image.width-cropWidth)/2,(image.height-cropHeight)/2,cropWidth,cropHeight,x,y,photoWidth,photoHeight);
+        if(theme.minimal){
+          context.strokeStyle='#e7e4e9';context.lineWidth=1;context.strokeRect(x-.5,y-.5,photoWidth+1,photoHeight+1);
+        }
+        if(theme.midnight){
+          context.strokeStyle=theme.accent;context.lineWidth=2;context.strokeRect(x-8,y-8,photoWidth+16,photoHeight+16);
+        }
+        if(theme.film){
+          context.fillStyle=theme.accent;
+          for(let holeY=y+8;holeY<y+photoHeight-4;holeY+=20){
+            context.beginPath();context.arc(31,holeY,4,0,Math.PI*2);context.arc(width-31,holeY,4,0,Math.PI*2);context.fill();
+          }
+        }
+      }
+      renderedData=preview.toDataURL('image/jpeg',.9);
+      preview.hidden=false;document.getElementById('loadingState').hidden=true;
+      document.getElementById('downloadStrip').hidden=true;
+      saveButton.disabled=false;
+    }
+
+    document.querySelectorAll('[data-design]').forEach(button=>button.addEventListener('click',async()=>{
+      selectedDesign=button.dataset.design;
+      document.querySelectorAll('[data-design]').forEach(option=>option.classList.toggle('selected',option===button));
+      document.getElementById('emailForm').hidden=true;
+      status.textContent='';
+      try{await renderStrip();}
+      catch(error){status.textContent=error.message;}
+    }));
+
+    saveButton.addEventListener('click',async()=>{
+      if(!renderedData)return;
+      saveButton.disabled=true;document.getElementById('emailForm').hidden=true;status.textContent='Menyimpan desain photo strip...';
+      try{
+        const result=await apiRequest({action:'save_strip',sessionId,design:selectedDesign,image:renderedData});
+        const download=document.getElementById('downloadStrip');
+        download.href=preview.toDataURL('image/png');download.hidden=false;
+        const emailForm=document.getElementById('emailForm');
+        const emailInput=document.getElementById('emailAddress');
+        const sendButton=document.getElementById('sendEmail');
+        emailInput.disabled=false;
+        sendButton.disabled=false;
+        sendButton.textContent='Kirim ke email';
+        emailForm.hidden=false;
+        document.getElementById('newSession').hidden=false;
+        status.textContent=result.sheetSync&&!result.sheetSync.success
+          ?`Strip tersimpan, tetapi sinkronisasi Google Sheets gagal: ${result.sheetSync.error}`
+          :'Desain tersimpan. Kamu bisa mengunduh atau mengirim strip ke email.';
+      }catch(error){
+        status.textContent=`Strip belum tersimpan: ${error.message}`;
+      }finally{saveButton.disabled=false;}
+    });
+    document.getElementById('emailForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const emailInput=document.getElementById('emailAddress');
+      const sendButton=document.getElementById('sendEmail');
+      if(!emailInput.reportValidity())return;
+      sendButton.disabled=true;status.textContent='Mengirim photo strip ke email...';
+      try{
+        await apiRequest({action:'send_strip_email',sessionId,email:emailInput.value.trim()});
+        status.textContent='Photo strip berhasil dikirim ke email kamu.';
+        emailInput.disabled=true;
+        sendButton.textContent='Email terkirim';
+      }catch(error){
+        if(error.message.includes('Photo strip tersimpan')){
+          status.textContent=error.message;
+        }else{
+          status.textContent=`Photo strip belum terkirim: ${error.message}`;
+        }
+        sendButton.disabled=false;
+      }
+    });
+    document.getElementById('newSession').addEventListener('click',()=>{
+      window.location.href='index.html';
+    });
+
+    async function initialize(){
+      if(!Number.isSafeInteger(sessionId)||sessionId<1){
+        status.textContent='ID sesi tidak valid. Kembali ke halaman photo booth.';
+        document.getElementById('loadingState').hidden=true;return;
+      }
+      document.getElementById('backToBooth').href=`photo-editor.html?session=${encodeURIComponent(sessionId)}`;
+      document.getElementById('editPhotos').href=`photo-editor.html?session=${encodeURIComponent(sessionId)}`;
+      try{
+        const result=await apiRequest({action:'get_editor',sessionId});
+        photos=await Promise.all(result.photos.map(photo=>loadImage(photo.file_path)));
+        selectedDesign=designs[result.session.design]?result.session.design:'classic';
+        document.querySelectorAll('[data-design]').forEach(option=>option.classList.toggle('selected',option.dataset.design===selectedDesign));
+        document.getElementById('photoSummary').textContent=`${photos.length} foto tersimpan di sesi ini.`;
+        await renderStrip();
+      }catch(error){
+        document.getElementById('loadingState').hidden=true;
+        status.textContent=error.message;
+      }
+    }
+    initialize();
+  </script>
+</body>
+</html>
